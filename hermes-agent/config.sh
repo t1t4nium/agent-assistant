@@ -76,6 +76,7 @@ hermes config set approvals.cron_mode deny
 hermes config set approvals.deny '["cat*.env*", "less*.env*", "more*.env*", "head*.env*", "tail*.env*", "grep*.env*", "sed*.env*", "awk*.env*", "cut*.env*", "base64*.env*", "strings*.env*", "od*.env*", "xxd*.env*", "diff*.env*", "cat*auth.json*", "less*auth.json*", "more*auth.json*", "head*auth.json*", "tail*auth.json*", "grep*auth.json*", "sed*auth.json*", "awk*auth.json*", "cut*auth.json*", "base64*auth.json*", "strings*auth.json*", "od*auth.json*", "xxd*auth.json*", "diff*auth.json*", "cat*.ssh*", "less*.ssh*", "more*.ssh*", "head*.ssh*", "tail*.ssh*", "grep*.ssh*", "sed*.ssh*", "awk*.ssh*", "cut*.ssh*", "base64*.ssh*", "strings*.ssh*", "od*.ssh*", "xxd*.ssh*", "diff*.ssh*", "cat*id_rsa*", "less*id_rsa*", "more*id_rsa*", "head*id_rsa*", "tail*id_rsa*", "grep*id_rsa*", "sed*id_rsa*", "awk*id_rsa*", "cut*id_rsa*", "base64*id_rsa*", "strings*id_rsa*", "od*id_rsa*", "xxd*id_rsa*", "diff*id_rsa*", "cat*id_ed25519*", "less*id_ed25519*", "more*id_ed25519*", "head*id_ed25519*", "tail*id_ed25519*", "grep*id_ed25519*", "sed*id_ed25519*", "awk*id_ed25519*", "cut*id_ed25519*", "base64*id_ed25519*", "strings*id_ed25519*", "od*id_ed25519*", "xxd*id_ed25519*", "diff*id_ed25519*"]'
 
 # Agent
+hermes config set memory.nudge_interval 0
 hermes config set memory.write_approval true
 hermes config set gateway.message_timestamps.enabled true
 hermes config set terminal.cwd /workspace
@@ -83,16 +84,21 @@ hermes config set terminal.backend docker
 hermes config set terminal.container_cpu 4
 hermes config set terminal.container_memory 4096
 hermes config set terminal.docker_run_as_host_user true
-for path in $HOME/workspace $HOME/.hermes/profiles/$profile/home/.config $HOME/.hermes/profiles/$profile/home/.ssh
+for path in $HOME/workspace $HOME/.hermes/profiles/$profile/home/.config $HOME/.hermes/profiles/$profile/home/.ssh $HOME/.hermes/profiles/$profile/home/wiki
 do
   [ ! -d "$path" ] && mkdir -p $path && chmod 700 $path
 done
-hermes config set terminal.docker_volumes "['$HOME/workspace:/workspace', '$HOME/.hermes/profiles/$profile/home/.config:/home/pn/.config', '$HOME/.hermes/profiles/$profile/home/.ssh:/home/pn/.ssh']"
+hermes config set terminal.docker_volumes "['$HOME/workspace:/workspace', '$HOME/.hermes/profiles/$profile/home/.config:/home/pn/.config', '$HOME/.hermes/profiles/$profile/home/.ssh:/home/pn/.ssh', $HOME/.hermes/profiles/$profile/home/wiki:/home/pn/wiki]"
 
 # Skills
 hermes config set curator.prune_builtins false
-hermes config set skills.write_approval true
-hermes config set skills.disabled '[box, computer-use, document-to-action-items, docx, email-inbox-triage, google-workspace, himalaya, llm-wiki, manim-video, meeting-action-items, microsoft-office, obsidian, powerpoint, songsee, songwriting-and-ai-music, teams-meeting-pipeline, weekly-review-planning]'
+hermes config set skills.creation_nudge_interval 30
+hermes config set skills.write_approval false
+for skill in airtable architecture-diagram arxiv ascii-video baoyu-infographic blocked-page-recovery claude-code claude-design codebase-inspection codex competitor-news-monitor design-md dogfood gif-search github grounded-citations hermes-agent hermes-agent-skill-authoring humanizer inspecting-hermes-desktop-dom llm-wiki maps node-inspect-debugger opencode p5js pdf popular-web-designs product-price-monitor python-debugpy requesting-code-review simplify-code spike systematic-debugging test-driven-development xlsx xurl youtube-content
+do
+  hermes curator lock $skill
+done
+hermes config set skills.disabled '[box, computer-use, document-to-action-items, docx, email-inbox-triage, google-workspace, himalaya, manim-video, meeting-action-items, microsoft-office, obsidian, powerpoint, songsee, songwriting-and-ai-music, teams-meeting-pipeline, weekly-review-planning]'
 
 # Toolsets and plugins
 hermes tools enable --platform cli browser
